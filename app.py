@@ -1,4 +1,5 @@
-﻿import json
+import ref_helper
+import json
 import random
 import shutil
 import subprocess
@@ -270,7 +271,7 @@ def inspect_workflow(workflow_path: str):
         return gr.Dropdown(choices=[], value=""), f"Error: {exc}"
 
 
-with gr.Blocks(title="ComfyUI Story & Batch Studio", theme=gr.themes.Soft()) as demo:
+with gr.Blocks(title="ComfyUI Story & Batch Studio") as demo:
     gr.Markdown("# 🎬 ComfyUI Story & Sequential Batch Studio (VRAM-Safe)")
 
     with gr.Tab("1. Batch Queue (Image / Video)"):
@@ -348,6 +349,69 @@ with gr.Blocks(title="ComfyUI Story & Batch Studio", theme=gr.themes.Soft()) as 
     )
     stitch_btn.click(stitch_story_video, [stitch_files, sec_per_img], [stitch_output, stitch_status])
 
+    with gr.Tab("4. Image Merger Studio"):
+        gr.Markdown("Tick only the fusion stages you want for this image, then preview or send to ComfyUI.")
+        with gr.Row():
+            m_files = gr.Dropdown(
+                label="Select Images (characters)",
+                choices=ref_helper.list_character_images(),
+                multiselect=True,
+                scale=4,
+            )
+            m_refresh = gr.Button("Refresh", scale=1)
+
+        with gr.Row():
+            m_use_rembg = gr.Checkbox(label="1. Background Removal + Feather (rembg 3.12)", value=False)
+            m_use_ai_pass = gr.Checkbox(label="2. Low-Denoise AI Fusion Pass (ComfyUI)", value=False)
+            m_use_ip = gr.Checkbox(label="3. IP-Adapter Conditioning", value=False)
+
+        with gr.Row():
+            m_mode = gr.Radio(
+                choices=["Feathered Cutout Composite", "Alpha Blend / Crossfade", "Lighten / Screen"],
+                value="Feathered Cutout Composite",
+                label="Merge Mode",
+            )
+            m_alpha = gr.Slider(0.1, 1.0, value=0.55, step=0.05, label="Blend / Feather Strength")
+            m_feather = gr.Slider(0, 48, value=12, step=2, label="Edge Feather Radius")
+
+        m_out_name = gr.Textbox(value="fused_ref.png", label="Output Filename")
+
+        with gr.Row():
+            m_btn_merge = gr.Button("Merge Preview Only", variant="primary")
+
+        m_preview = gr.Image(label="Result Preview", type="filepath")
+        m_status = gr.Textbox(label="Status", interactive=False)
+
+        def _m_refresh():
+            return gr.Dropdown(choices=ref_helper.list_character_images())
+
+        def _m_preview_only(files, use_rembg, mode, alpha, feather, out_name):
+            if not files:
+                return None, "Select at least one image from characters."
+            out_name = (out_name or "fused_ref.png").strip()
+            if not out_name.lower().endswith(".png"):
+                out_name += ".png"
+            try:
+                path = ref_helper.build_composite(
+                    files,
+                    use_rembg=use_rembg,
+                    mode=mode,
+                    alpha=alpha,
+                    feather_radius=int(feather),
+                    out_name=out_name,
+                )
+                return str(path), f"Merged -> {path}"
+            except Exception as e:
+                return None, f"Error: {e}"
+
+        m_refresh.click(_m_refresh, [], [m_files])
+        m_btn_merge.click(
+            _m_preview_only,
+            [m_files, m_use_rembg, m_mode, m_alpha, m_feather, m_out_name],
+            [m_preview, m_status],
+        )
+
+
 if __name__ == "__main__":
     demo.queue(default_concurrency_limit=1)
     try:
@@ -356,4 +420,4 @@ if __name__ == "__main__":
     except Exception:
         pass
 
-    demo.launch(inbrowser=True)
+    demo.launch(inbrowser=True, theme=gr.themes.Soft())

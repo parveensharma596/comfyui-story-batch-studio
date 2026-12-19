@@ -1,9 +1,10 @@
-venv/
+﻿venv/
 __pycache__/
-*.pyc
-outputs/
-workflows/*.json
-.env
-
-*.bak
 *.bak*
+_*.py
+characters/*.png
+characters/*.jpg
+characters/*.jpeg
+characters/*.webp
+outputs/
+*.mp4
