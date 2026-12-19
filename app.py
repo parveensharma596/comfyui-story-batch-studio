@@ -15,6 +15,17 @@ CHAR_DIR = BASE_DIR / "characters"
 OUTPUT_ROOT.mkdir(exist_ok=True)
 CHAR_DIR.mkdir(exist_ok=True)
 
+WORKFLOW_DIR = BASE_DIR / "workflows"
+WORKFLOW_DIR.mkdir(exist_ok=True)
+
+def _list_workflows() -> list[str]:
+    return sorted(str(f) for f in WORKFLOW_DIR.glob("*.json"))
+
+def _refresh_workflows():
+    items = _list_workflows()
+    return gr.Dropdown(choices=items, value=items[0] if items else "")
+
+
 
 def _list_characters() -> list[str]:
     return sorted(p.name for p in CHAR_DIR.iterdir() if p.is_dir())
@@ -267,10 +278,15 @@ with gr.Blocks(title="ComfyUI Story & Batch Studio", theme=gr.themes.Soft()) as 
             with gr.Column(scale=2):
                 mode = gr.Radio(["Image", "Video"], value="Image", label="Batch Mode")
                 server_url = gr.Textbox(value="http://127.0.0.1:8188", label="ComfyUI API URL")
-                workflow_path = gr.Textbox(
-                    value=str(BASE_DIR / "workflows" / "image_api.json"),
-                    label="Workflow JSON Path (API Format)",
-                )
+                with gr.Row():
+                    workflow_path = gr.Dropdown(
+                        label="Choose Model / Workflow JSON",
+                        choices=_list_workflows(),
+                        value=(_list_workflows()[0] if _list_workflows() else ""),
+                        allow_custom_value=True,
+                        scale=4,
+                    )
+                    refresh_wf_btn = gr.Button("Refresh List", scale=1)
                 with gr.Row():
                     inspect_btn = gr.Button("Detect Text Nodes")
                     node_id_override = gr.Dropdown(label="Text Node ID", choices=[], value="", allow_custom_value=True)
@@ -322,6 +338,7 @@ with gr.Blocks(title="ComfyUI Story & Batch Studio", theme=gr.themes.Soft()) as 
         stitch_output = gr.Video(label="Final Story Video")
         stitch_status = gr.Textbox(label="Stitch Status", interactive=False)
 
+    refresh_wf_btn.click(_refresh_workflows, [], [workflow_path])
     inspect_btn.click(inspect_workflow, [workflow_path], [node_id_override, node_status])
     save_char_btn.click(_save_character, [char_name, char_traits, char_images], [char_status, char_gallery, active_chars])
     start_btn.click(
