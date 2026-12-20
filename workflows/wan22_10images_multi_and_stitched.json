@@ -1,0 +1,128 @@
+{
+  "1": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": {
+      "unet_name": "Wan2.2-TI2V-5B-Q4_K_M.gguf"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "wan2.2_vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "static, blurry, low quality, distorted, morphing face, changing identity, extra limbs, text, watermark, bad anatomy, deformed, flickering, color shift",
+      "clip": ["2", 0]
+    }
+  },
+
+  "10": { "class_type": "LoadImage", "inputs": { "image": "scene_01.png" } },
+  "11": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 1 motion prompt: gentle breathing, slow camera push-in, smooth natural motion", "clip": ["2", 0] } },
+  "12": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["10", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "13": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["11", 0], "negative": ["4", 0], "latent_image": ["12", 0], "seed": 1001, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "14": { "class_type": "VAEDecode", "inputs": { "samples": ["13", 0], "vae": ["3", 0] } },
+  "15": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["14", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_01", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "20": { "class_type": "LoadImage", "inputs": { "image": "scene_02.png" } },
+  "21": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 2 motion prompt: subtle head turn, soft breeze, smooth natural motion", "clip": ["2", 0] } },
+  "22": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["20", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "23": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["21", 0], "negative": ["4", 0], "latent_image": ["22", 0], "seed": 1002, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "24": { "class_type": "VAEDecode", "inputs": { "samples": ["23", 0], "vae": ["3", 0] } },
+  "25": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["24", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_02", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "30": { "class_type": "LoadImage", "inputs": { "image": "scene_03.png" } },
+  "31": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 3 motion prompt: slow zoom in, natural blinking, warm atmosphere", "clip": ["2", 0] } },
+  "32": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["30", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "33": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["31", 0], "negative": ["4", 0], "latent_image": ["32", 0], "seed": 1003, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "34": { "class_type": "VAEDecode", "inputs": { "samples": ["33", 0], "vae": ["3", 0] } },
+  "35": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["34", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_03", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "40": { "class_type": "LoadImage", "inputs": { "image": "scene_04.png" } },
+  "41": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 4 motion prompt: gentle camera pan, subtle character movement", "clip": ["2", 0] } },
+  "42": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["40", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "43": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["41", 0], "negative": ["4", 0], "latent_image": ["42", 0], "seed": 1004, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "44": { "class_type": "VAEDecode", "inputs": { "samples": ["43", 0], "vae": ["3", 0] } },
+  "45": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["44", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_04", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "50": { "class_type": "LoadImage", "inputs": { "image": "scene_05.png" } },
+  "51": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 5 motion prompt: slow drift forward, soft ambient motion", "clip": ["2", 0] } },
+  "52": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["50", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "53": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["51", 0], "negative": ["4", 0], "latent_image": ["52", 0], "seed": 1005, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "54": { "class_type": "VAEDecode", "inputs": { "samples": ["53", 0], "vae": ["3", 0] } },
+  "55": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["54", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_05", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "60": { "class_type": "LoadImage", "inputs": { "image": "scene_06.png" } },
+  "61": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 6 motion prompt: subtle lighting shift, natural character breathing", "clip": ["2", 0] } },
+  "62": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["60", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "63": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["61", 0], "negative": ["4", 0], "latent_image": ["62", 0], "seed": 1006, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "64": { "class_type": "VAEDecode", "inputs": { "samples": ["63", 0], "vae": ["3", 0] } },
+  "65": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["64", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_06", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "70": { "class_type": "LoadImage", "inputs": { "image": "scene_07.png" } },
+  "71": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 7 motion prompt: slow zoom out, gentle wind movement", "clip": ["2", 0] } },
+  "72": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["70", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "73": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["71", 0], "negative": ["4", 0], "latent_image": ["72", 0], "seed": 1007, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "74": { "class_type": "VAEDecode", "inputs": { "samples": ["73", 0], "vae": ["3", 0] } },
+  "75": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["74", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_07", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "80": { "class_type": "LoadImage", "inputs": { "image": "scene_08.png" } },
+  "81": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 8 motion prompt: soft camera push-in, calm expressive motion", "clip": ["2", 0] } },
+  "82": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["80", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "83": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["81", 0], "negative": ["4", 0], "latent_image": ["82", 0], "seed": 1008, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "84": { "class_type": "VAEDecode", "inputs": { "samples": ["83", 0], "vae": ["3", 0] } },
+  "85": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["84", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_08", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "90": { "class_type": "LoadImage", "inputs": { "image": "scene_09.png" } },
+  "91": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 9 motion prompt: gentle pan across scene, natural micro-expressions", "clip": ["2", 0] } },
+  "92": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["90", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "93": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["91", 0], "negative": ["4", 0], "latent_image": ["92", 0], "seed": 1009, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "94": { "class_type": "VAEDecode", "inputs": { "samples": ["93", 0], "vae": ["3", 0] } },
+  "95": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["94", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_09", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "100": { "class_type": "LoadImage", "inputs": { "image": "scene_10.png" } },
+  "101": { "class_type": "CLIPTextEncode", "inputs": { "text": "Scene 10 motion prompt: slow fade/zoom out, peaceful concluding motion", "clip": ["2", 0] } },
+  "102": { "class_type": "Wan22ImageToVideoLatent", "inputs": { "vae": ["3", 0], "start_image": ["100", 0], "width": 480, "height": 832, "length": 25, "batch_size": 1 } },
+  "103": { "class_type": "KSampler", "inputs": { "model": ["1", 0], "positive": ["101", 0], "negative": ["4", 0], "latent_image": ["102", 0], "seed": 1010, "steps": 12, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0 } },
+  "104": { "class_type": "VAEDecode", "inputs": { "samples": ["103", 0], "vae": ["3", 0] } },
+  "105": { "class_type": "VHS_VideoCombine", "inputs": { "images": ["104", 0], "frame_rate": 16, "loop_count": 0, "filename_prefix": "wan22_clip_10", "format": "video/h264-mp4", "pingpong": false, "save_output": true } },
+
+  "200": {
+    "class_type": "ImageBatchMulti",
+    "inputs": {
+      "inputcount": 10,
+      "image_1": ["14", 0],
+      "image_2": ["24", 0],
+      "image_3": ["34", 0],
+      "image_4": ["44", 0],
+      "image_5": ["54", 0],
+      "image_6": ["64", 0],
+      "image_7": ["74", 0],
+      "image_8": ["84", 0],
+      "image_9": ["94", 0],
+      "image_10": ["104", 0]
+    }
+  },
+  "201": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["200", 0],
+      "frame_rate": 16,
+      "loop_count": 0,
+      "filename_prefix": "wan22_story_10clips_FINAL",
+      "format": "video/h264-mp4",
+      "pingpong": false,
+      "save_output": true
+    }
+  }
+}
